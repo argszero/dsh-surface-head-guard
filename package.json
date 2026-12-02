@@ -1,0 +1,66 @@
+{
+  "name": "@argszero/dsh-surface-head-guard",
+  "version": "0.1.0",
+  "description": "Keep a session's first surface node its system prompt. A plugin that appends a user/message from agent/pre-step on a session's first turn writes it before the core has logged the step's system/message; the write is accepted, the session keeps working, and the next time it is opened the reader rejects it with `system/message requires a protected first surface head`. Nothing in the log is corrupt - only the narrative order is - and the failure arrives later with no repair path. This plugin shadows Session.append on every session it is told about and holds such a write until the head exists, releasing it immediately after in the caller's original order. Answers discussion #14760.",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/**/*.js",
+    "lib/types/**/*.d.ts",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/argszero/dsh-surface-head-guard.git"
+  },
+  "homepage": "https://github.com/argszero/dsh-surface-head-guard#readme",
+  "bugs": {
+    "url": "https://github.com/argszero/dsh-surface-head-guard/issues"
+  },
+  "keywords": [
+    "cordis",
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "session",
+    "session-format",
+    "protected-head",
+    "guard"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.2 <4.0.6-0 || >=4.0.6-alpha.1 <4.0.7-0 || >=4.1.0-alpha.1 <4.2.0-0 || >=4.2.0-alpha.1 <4.3.0-0",
+    "@deepseek-ai/dsh-session": ">=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3-0 || >=0.2.3-alpha.1 <0.2.4-0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "~4.2.0-alpha.2",
+    "@deepseek-ai/dsh-session": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-session-format-v3-to-v4": "0.2.3-alpha.3",
+    "@types/node": "^24.19.1",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "tsc",
+    "pretest": "tsc",
+    "test": "node --test \"test/*.spec.mjs\""
+  },
+  "engines": {
+    "node": "^22.19 || >=24"
+  }
+}

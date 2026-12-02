@@ -1,0 +1,26 @@
+# The layer this bundle contributes: one row, the surface-head boundary.
+#
+# It writes no message of its own. It shadows `Session.append` — the durable
+# log's single acceptance boundary — and holds a surface write that would become
+# the session's first node until the step's own `system/message` has been logged,
+# releasing it immediately after. A session whose first surface node is not the
+# system prompt is unreadable when it is reopened; this row keeps that from being
+# written. The displaced method is restored when this row unloads.
+- insert:
+    - id: surface-head-guard
+      name: '@argszero/dsh-surface-head-guard'
+      config:
+        # `defer` (default) holds the write and releases it after the system
+        # prompt, keeping the message and the log readable. `refuse` rejects the
+        # write at its own call site instead, which makes the offending plugin
+        # fix its ordering. `observe` writes everything unchanged and only counts
+        # what it would have caught — mount this first on a deployment whose
+        # behaviour you do not want to change yet.
+        mode: defer
+        # Most writes held per session before the oldest is dropped. A reminder
+        # or a delegated brief is one or two writes; a bound this size is only
+        # reached by something that keeps writing into a session that never
+        # commits a step.
+        maxHeld: 100
+        # Log each hold, release, refusal and already-broken session.
+        report: true
